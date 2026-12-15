@@ -2,6 +2,8 @@ using BackofficeApi.Dtos;
 using BackofficeApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
+
 namespace BackofficeApi.Controllers;
 
 [ApiController]
@@ -33,6 +35,7 @@ public class ProductosController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Administrador")]
+    [EnableRateLimiting("Escritura")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ProductoDto>> Crear(ProductoCrearDto dto)
@@ -47,7 +50,7 @@ public class ProductosController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Roles = "Administrador, Supervisor")]
     public async Task<IActionResult> Actualizar(int id, ProductoCrearDto dto)
     {
         var resultado = await _service.ActualizarAsync(id, dto);

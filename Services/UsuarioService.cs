@@ -59,6 +59,15 @@ public class UsuarioService : IUsuarioService
         return ADto(usuario);
     }
 
+    public async Task<bool> ActualizarNumeroAsync(string telefono, int id)
+    {
+        var usuario = await _db.Usuarios.FindAsync(id);
+        if (usuario is null) return false;
+        usuario.Telefono = _cifrado.Cifrar(telefono);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
     private UsuarioDto ADto(Usuario u)
     {
         return new UsuarioDto

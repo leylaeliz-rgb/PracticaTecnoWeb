@@ -3,6 +3,7 @@ using BackofficeApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace BackofficeApi.Controllers;
 
@@ -12,10 +13,12 @@ namespace BackofficeApi.Controllers;
 public class UsuariosController : ControllerBase
 {
     private readonly IUsuarioService _service;
+    private readonly ILogger<UsuariosController> _logger;
 
-    public UsuariosController(IUsuarioService service)
+    public UsuariosController(IUsuarioService service, ILogger<UsuariosController> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -50,5 +53,25 @@ public class UsuariosController : ControllerBase
         }
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.Id }, creado);
+    }
+
+    [HttpPut("{id:int}/telefono")]
+    [EnableRateLimiting("Escritura")]
+    public async Task<ActionResult<UsuarioDto>> ActualizarNumero(string telefono, int id)
+    {
+        var idToken = User.FindFirstValue("sub");
+        var esElMismo = idToken == id.ToString();
+        if (!esElMismo && !User.IsInRole("Administrador")) // permiso ANTES de buscar el usuario
+        {
+            _logger.LogWarning("Acceso denegado: el usuario {UsuarioId} intentó cambiar el teléfono del usuario {IdSolicitado}",
+            idToken, id);
+            return Forbid(); // 403
+        }
+        if (!await _service.ActualizarNumeroAsync(telefono, id))
+        {
+            return NotFound(); // 404 (solo lo ve un admin o el mismo usuario)
+        }
+        _logger.LogInformation("Teléfono actualizado para el usuario {IdActualizado} por el usuario {UsuarioId}", id, idToken);
+        return NoContent(); // 204 (sin loguear el valor del telefono)
     }
 }

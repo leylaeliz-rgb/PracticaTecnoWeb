@@ -82,6 +82,16 @@ builder.Services.AddRateLimiter(options =>
             QueueLimit = 0
         });
     });
+    options.AddPolicy("Escritura", contexto =>
+    {
+        var cliente = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
+        return RateLimitPartition.GetFixedWindowLimiter(cliente, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
+    });
 });
 
 builder.Services.AddSingleton<ITokenService, TokenService>();
@@ -199,6 +209,7 @@ if (app.Environment.IsDevelopment() || !string.IsNullOrEmpty(app.Configuration["
 app.UseCors("Backoffice");
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health").DisableRateLimiting(); // Para tener un endpoint de healthcheck que no esté limitado por rate limiting, para que los servicios de monitoreo puedan usarlo sin problemas.

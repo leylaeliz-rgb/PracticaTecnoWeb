@@ -20,6 +20,6 @@ public class UsuarioCrearDto
     [StringLength(20)]
     public string? Telefono { get; set; }
 
-    [RegularExpression("^(Administrador|Editor)$", ErrorMessage = "El rol debe ser Administrador o Editor")]
+    [RegularExpression("^(Administrador|Editor|Supervisor)$", ErrorMessage = "El rol debe ser Administrador, Editor o Supervisor")]
     public string? Rol { get; set; }
 }
