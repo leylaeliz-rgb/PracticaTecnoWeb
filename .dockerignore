@@ -1,0 +1,17 @@
+bin/
+obj/
+logs/
+.git/
+.gitignore
+.gitattributes
+.editorconfig
+.vs/
+.vscode/
+.idea/
+.env
+.env.*
+Dockerfile
+.dockerignore
+docker-compose*.yml
+*.md
+*.http

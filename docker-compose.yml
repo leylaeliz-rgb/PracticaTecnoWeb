@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: backoffice_db
+      MYSQL_USER: backoffice_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"   # 3307 afuera para no chocar con tu MySQL local
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 (TCP) y no "localhost" (socket): así no da OK con el servidor temporal
+      # que MySQL levanta durante la inicialización. "ping" no necesita contraseña.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  api:
+    build: .
+    image: backoffice-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=backoffice_db;User=backoffice_user;Password=${MYSQL_PASSWORD}"
+      MySql__Version: "8.4.0"
+      Jwt__Clave: ${JWT_CLAVE}
+      Jwt__Emisor: backoffice-api
+      Jwt__Audiencia: backoffice-clientes
+      Cifrado__Clave: ${CIFRADO_CLAVE}
+      Admin__Email: ${ADMIN_EMAIL}
+      Admin__Password: ${ADMIN_PASSWORD}
+    volumes:
+      - api_logs:/app/logs
+    # El healthcheck de la API está en el Dockerfile (HEALTHCHECK), compose lo hereda
+
+volumes:
+  mysql_data:
+  api_logs:

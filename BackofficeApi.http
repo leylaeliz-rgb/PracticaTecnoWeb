@@ -1,0 +1,88 @@
+# Peticiones de prueba (extensión REST Client de VS Code, o Rider / Visual Studio).
+# Con Docker cambia el host a http://localhost:8080
+@host = http://localhost:5056
+@email = admin@backoffice.local
+@password = CambiaEstaClave123
+
+### Estado de la API (sin token)
+GET {{host}}/health
+
+### Login: copia el "token" de la respuesta en @token
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+@token = {{login.response.body.token}}
+
+### Quién soy
+GET {{host}}/api/auth/yo
+Authorization: Bearer {{token}}
+
+### Listar categorías (paginado)
+GET {{host}}/api/categorias?pagina=1&tamano=10
+Authorization: Bearer {{token}}
+
+### Crear categoría (Administrador)
+POST {{host}}/api/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Bebidas",
+  "descripcion": "Gaseosas, jugos y agua"
+}
+
+### Listar productos (filtro opcional por categoría)
+GET {{host}}/api/productos?categoriaId=1&pagina=1&tamano=10
+Authorization: Bearer {{token}}
+
+### Crear producto (Administrador)
+POST {{host}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Agua mineral 2L",
+  "precio": 8.50,
+  "stock": 100,
+  "categoriaId": 1
+}
+
+### Actualizar producto (Administrador)
+PUT {{host}}/api/productos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Agua mineral 2L sin gas",
+  "precio": 9.00,
+  "stock": 80,
+  "categoriaId": 1
+}
+
+### Eliminar producto (Administrador)
+DELETE {{host}}/api/productos/1
+Authorization: Bearer {{token}}
+
+### Crear usuario Editor (Administrador)
+POST {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Ana Pérez",
+  "email": "ana@backoffice.local",
+  "password": "ClaveDeAna123",
+  "telefono": "70000000",
+  "rol": "Editor"
+}
+
+### Error forzado: devuelve ProblemDetails con correlationId (Administrador)
+GET {{host}}/api/diagnostico/error
+Authorization: Bearer {{token}}
