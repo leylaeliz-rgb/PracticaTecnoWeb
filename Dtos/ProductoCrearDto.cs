@@ -16,4 +16,10 @@ public class ProductoCrearDto
 
     [Range(1, int.MaxValue, ErrorMessage = "Indique una categoría válida")]
     public int CategoriaId { get; set; }
+
+    [StringLength(20)]
+    public string? Sku { get; set; } = string.Empty;
+
+    [StringLength(150)]
+    public string? NotaInterna { get; set; } = string.Empty;
 }

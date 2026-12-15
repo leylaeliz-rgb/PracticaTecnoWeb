@@ -8,4 +8,6 @@ public class ProductoDto
     public int Stock { get; set; }
     public int CategoriaId { get; set; }
     public string CategoriaNombre { get; set; } = string.Empty;
+    public string? Sku { get; set; } = string.Empty;
+    public string? NotaInterna { get; set; } = string.Empty;
 }

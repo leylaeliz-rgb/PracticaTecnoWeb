@@ -30,6 +30,9 @@ public class AppDbContext : DbContext
                 .WithMany(c => c.Productos)
                 .HasForeignKey(p => p.CategoriaId)
                 .OnDelete(DeleteBehavior.Restrict);
+            e.Property(p => p.Sku).HasMaxLength(20);
+            e.HasIndex(p => p.Sku).IsUnique();
+            e.Property(p => p.NotaInterna).HasMaxLength(150);
         });
 
         modelBuilder.Entity<Usuario>(e =>

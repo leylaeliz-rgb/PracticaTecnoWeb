@@ -16,15 +16,30 @@ public class ProductoService : IProductoService
         Precio = p.Precio,
         Stock = p.Stock,
         CategoriaId = p.CategoriaId,
-        CategoriaNombre = p.Categoria!.Nombre
+        CategoriaNombre = p.Categoria!.Nombre,
+        Sku = p.Sku,
+        NotaInterna = p.NotaInterna
     };
 
     private readonly AppDbContext _db;
-
-    public ProductoService(AppDbContext db)
+    private readonly ICifradoService _cifrado;
+    public ProductoService(AppDbContext db, ICifradoService cifrado)
     {
         _db = db;
+        _cifrado = cifrado;
     }
+    private ProductoDto Descifrada(ProductoDto dto)
+    {
+        if (dto.NotaInterna is not null ) dto.NotaInterna = _cifrado.Descifrar(dto.NotaInterna);
+        return dto;
+    }
+
+    private static string? Normalizar (string? sku) =>
+        string.IsNullOrWhiteSpace(sku) ? null : sku.Trim().ToUpperInvariant();
+
+    private string? CifrarNotaInterna (string? nota) =>
+    string.IsNullOrWhiteSpace(nota) ? null : _cifrado.Cifrar(nota);
+
 
     public async Task<PaginaDto<ProductoDto>> ListarAsync(int? categoriaId, PaginacionQuery paginacion)
     {
@@ -42,6 +57,7 @@ public class ProductoService : IProductoService
             .Take(paginacion.Tamano)
             .Select(ADto)
             .ToListAsync();
+       foreach(var e in elementos) Descifrada(e);
 
         return new PaginaDto<ProductoDto>
         {
@@ -54,11 +70,12 @@ public class ProductoService : IProductoService
 
     public async Task<ProductoDto?> ObtenerPorIdAsync(int id)
     {
-        return await _db.Productos
+       var dto = await _db.Productos
             .AsNoTracking()
             .Where(p => p.Id == id)
             .Select(ADto)
             .FirstOrDefaultAsync();
+         return dto is null ? null : Descifrada(dto);
     }
 
     public async Task<ProductoDto?> CrearAsync(ProductoCrearDto dto)
@@ -73,7 +90,9 @@ public class ProductoService : IProductoService
             Nombre = dto.Nombre,
             Precio = dto.Precio,
             Stock = dto.Stock,
-            CategoriaId = dto.CategoriaId
+            CategoriaId = dto.CategoriaId,
+            Sku = Normalizar(dto.Sku),
+            NotaInterna = CifrarNotaInterna(dto.NotaInterna)
         };
 
         _db.Productos.Add(producto);
@@ -99,6 +118,8 @@ public class ProductoService : IProductoService
         producto.Precio = dto.Precio;
         producto.Stock = dto.Stock;
         producto.CategoriaId = dto.CategoriaId;
+        producto.Sku = Normalizar(dto.Sku);
+        producto.NotaInterna = CifrarNotaInterna(dto.NotaInterna);
         await _db.SaveChangesAsync();
 
         return ResultadoActualizacionProducto.Actualizado;
