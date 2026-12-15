@@ -74,4 +74,17 @@ public class UsuariosController : ControllerBase
         _logger.LogInformation("Teléfono actualizado para el usuario {IdActualizado} por el usuario {UsuarioId}", id, idToken);
         return NoContent(); // 204 (sin loguear el valor del telefono)
     }
+
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> Eliminar(int id)
+    {
+        if (!await _service.EliminarAsync(id))
+        {
+            return NotFound();
+        }
+
+        _logger.LogInformation("Usuario {IdEliminado} eliminado por el usuario {UsuarioId}", id, User.FindFirstValue("sub"));
+        return NoContent();
+    }
 }

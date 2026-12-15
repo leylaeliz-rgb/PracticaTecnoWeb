@@ -3,8 +3,9 @@ using BackofficeApi.Dtos;
 using BackofficeApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-
 namespace BackofficeApi.Services;
+
+using Microsoft.AspNetCore.Mvc;
 
 public class UsuarioService : IUsuarioService
 {
@@ -66,6 +67,15 @@ public class UsuarioService : IUsuarioService
         usuario.Telefono = _cifrado.Cifrar(telefono);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IActionResult> EliminarAsync(int id)
+    {
+        var usuario = await _db.Usuarios.FindAsync(id);
+        if (usuario is null) return new NotFoundResult();
+        _db.Usuarios.Remove(usuario);
+        await _db.SaveChangesAsync();
+        return new NoContentResult();
     }
 
     private UsuarioDto ADto(Usuario u)

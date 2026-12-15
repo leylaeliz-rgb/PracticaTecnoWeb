@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
+using System.Security.Cryptography;
 
 namespace BackofficeApi.Middleware;
 
@@ -73,6 +74,9 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
 
         DbUpdateException { InnerException: MySqlException { ErrorCode: MySqlErrorCode.RowIsReferenced2 or MySqlErrorCode.NoReferencedRow2 } } =>
             (StatusCodes.Status409Conflict, "El registro está relacionado con otros datos"),
+
+        CryptographicException => // incluye AuthenticationTagMismatchException
+            (StatusCodes.Status500InternalServerError, "No se pudo procesar un dato protegido"),
 
         _ => (StatusCodes.Status500InternalServerError, "Ocurrió un error interno")
     };

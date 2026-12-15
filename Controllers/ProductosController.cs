@@ -3,6 +3,7 @@ using BackofficeApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 
 namespace BackofficeApi.Controllers;
 
